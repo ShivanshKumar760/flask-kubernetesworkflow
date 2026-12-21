@@ -1,7 +1,7 @@
 replicaCount: 3
 image:
   repository: registry.digitalocean.com/flask-api-repo/todo-api
-  tag: "v1"
+  tag: "f3e60519487c2042eb135d277e87286bfee423ad"
   pullPolicy: IfNotPresent 
 imagePullSecret: registry-flask-api-repo
 
