@@ -1,0 +1,9 @@
+k8s/
+helm/
+argocd/
+.github/
+README.md 
+__pycache__/
+*.pyc 
+.git 
+.venv
