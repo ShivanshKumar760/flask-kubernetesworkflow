@@ -12,7 +12,7 @@ concurrency:
   group: deploy 
   cancel-in-progress: false
 env:
-  REGISTRY: registry.digitalocean.com/flask-api-repo/t
+  REGISTRY: registry.digitalocean.com/flask-api-repo/
   IMAGE: todo-api 
 jobs:
   build-and-update:
@@ -31,7 +31,7 @@ jobs:
           docker push "$REGISTRY/$IMAGE:$GITHUB_SHA"
       - name: Point the helm chart at the new image 
         run: |
-          sed -i "s|^ tag: .*| tag: \"$GITHUB_SHA\"|" helm/todo-api/values.yaml
+          sed -i "s|^  tag: .*|  tag: \"$GITHUB_SHA\"|" helm/todo-api/values.yaml
       - name: Commit and push the manifest change 
         run: |
           git config user.name "github-actions[bot]"

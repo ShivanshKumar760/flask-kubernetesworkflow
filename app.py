@@ -109,5 +109,5 @@ def delete_todo(todo_id):
     return jsonify({"message":f"todo {todo_id} deleted"})
 
 if __name__ == "__main__":
-    print("Server is starting!")
+    print("Server is starting!!")
     app.run(host="0.0.0.0",port=5001,debug=True)
