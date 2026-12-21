@@ -27,7 +27,7 @@ jobs:
         run: doctl registry login --expiry-seconds 1200
       - name: Build and Push image 
         run: |
-          docker build --platform linux/amd64 -t "$REGISTRY/$IMAGE:$GITHUB_SHA"
+          docker build --platform linux/amd64 -t "$REGISTRY/$IMAGE:$GITHUB_SHA" .
           docker push "$REGISTRY/$IMAGE:$GITHUB_SHA"
       - name: Point the helm chart at the new image 
         run: |
