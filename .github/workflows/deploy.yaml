@@ -1,0 +1,42 @@
+name: build-and-update-manifest 
+on:
+  push:
+    branches: [master]
+    paths:
+      - app.py 
+      - requirements.txt 
+      - Dockerfile 
+permissions:
+  contents: write 
+concurrency:
+  group: deploy 
+  cancel-in-progress: false
+env:
+  REGISTRY: registry.digitalocean.com/flask-api-repo/t
+  IMAGE: todo-api 
+jobs:
+  build-and-update:
+    runs-on: ubuntu-latest 
+    steps:
+      - uses: actions/checkout@v4 
+      - name: Install doctl 
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{secrets.DIGITALOCEAN_ACCESS_TOKEN}}
+      - name: Log in to DigitalOcean Container Registry 
+        run: doctl registry login --expiry-seconds 1200
+      - name: Build and Push image 
+        run: |
+          docker build --platform linux/amd64 -t "$REGISTRY/$IMAGE:$GITHUB_SHA"
+          docker push "$REGISTRY/$IMAGE:$GITHUB_SHA"
+      - name: Point the helm chart at the new image 
+        run: |
+          sed -i "s|^ tag: .*| tag: \"$GITHUB_SHA\"|" helm/todo-api/values.yaml
+      - name: Commit and push the manifest change 
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add helm/todo-api/values.yaml
+          git commit -m "deploy: $IMAGE ${$GITHUB_SHA::7}" || exit 0
+          git pull --rebase origin master
+          git push origin master
