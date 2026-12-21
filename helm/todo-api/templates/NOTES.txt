@@ -1,0 +1,7 @@
+{{- /* helm/todo-api/templates/NOTES.txt : printed after helm install */ -}}
+todo-api is installed 
+
+Get the loadbalancer IP (it shows pending for a minute or two)
+    kubectl get svc todo-api -w 
+
+Then try : curl http://<EXTERNAL-IP>/todos

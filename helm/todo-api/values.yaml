@@ -1,0 +1,23 @@
+replicaCount: 3
+image:
+  repository: registry.digitalocean.com/flask-api-repo/todo-api
+  tag: "v1"
+  pullPolicy: IfNotPresent 
+imagePullSecret: registry-flask-api-repo
+
+containerPort: 5000
+
+service:
+  type: LoadBalancer
+  port: 80
+
+db:
+  existingSecret: todo-db-secret 
+  image: postgres:16-alpine 
+  storage: 1Gi
+  storageClass: do-block-storage
+
+resources:
+  cpuRequest: 100m 
+  memoryRequest: 128Mi 
+  memoryLimit: 256Mi

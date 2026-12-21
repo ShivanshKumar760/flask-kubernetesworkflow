@@ -1,0 +1,63 @@
+apiVersion: apps/v1 
+kind: Deployment 
+metadata:
+  name: todo-api 
+  labels:
+    app: todo-api
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: todo-api
+  template:
+    metadata:
+      labels:
+        app: todo-api 
+    spec:
+      imagePullSecrets:
+        - name: {{ .Values.imagePullSecret }}
+      containers:
+        - name: todo-api 
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}" 
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.containerPort }}
+          env:
+            - name: DB_HOST
+              value: todo-db 
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  key: POSTGRES_DB
+                  name: {{ .Values.db.existingSecret }}
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  key: POSTGRES_USER
+                  name: {{ .Values.db.existingSecret }}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: POSTGRES_PASSWORD
+                  name: {{ .Values.db.existingSecret }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.containerPort }}
+            initialDelaySeconds: 5 
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: / 
+              port: {{ .Values.containerPort }}
+            initialDelaySeconds: 15 
+            periodSeconds: 20 
+          resources:
+            requests:
+              cpu: 100m 
+              memory: 128Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
